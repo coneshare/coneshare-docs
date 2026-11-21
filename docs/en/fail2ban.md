@@ -1,14 +1,17 @@
 # Bot & Web Scanner Protection with Fail2ban
 
-Internet-facing Coneshare instances are regularly targeted by automated bots and vulnerability scanners probing for sensitive files (e.g., `.env`, `wp-config.php`, `.git`, `.htaccess`, backup archives, and database dumps).
+!!! note "Reference Hardening Guide"
+    This guide provides an optional reference configuration for host-level Nginx + Fail2ban hardening. Because log formats, firewall backends, and upstream proxies vary across environments, always verify that `/var/log/nginx/access.log` records real client IPs and dry-run each filter with `fail2ban-regex` against your existing logs before enabling enforcement.
 
-While Coneshare safely returns `404 Not Found` for nonexistent routes, automated scans can:
+Internet-facing Coneshare instances are regularly targeted by automated bots and vulnerability scanners probing for unrelated CMS or config paths (e.g., `.env`, `wp-config.php`, `wp-login.php`, `.git`, `.htaccess`).
+
+While Coneshare safely ignores or returns `404 Not Found` for nonexistent routes, automated scans can:
 
 - Consume network bandwidth and reverse proxy worker connections.
 - Clutter access logs with thousands of probe attempts.
-- Trigger false alerts in error monitoring systems or flood configured `ADMINS` notification channels.
+- Trigger unnecessary noise in error monitoring systems.
 
-Using **Fail2ban** alongside your Nginx reverse proxy allows you to automatically detect scanner patterns and block malicious IP addresses at the firewall (`iptables` / `nftables`) level before they reach your services.
+Using **Fail2ban** alongside your Nginx reverse proxy allows you to automatically detect clear scanner patterns and block abusive IP addresses at the firewall level before they reach your services.
 
 ---
 
@@ -18,29 +21,35 @@ Using **Fail2ban** alongside your Nginx reverse proxy allows you to automaticall
 Client (Scanner / Bot)
        │
        ▼
-[ Nginx Reverse Proxy ] ──( logs 400 / 403 / 404 & User-Agents )──► /var/log/nginx/access.log
-       │                                                                      │
-       │                                                                      ▼
-       │                                                               [ Fail2ban Daemon ]
-       │                                                             ( evaluates 3 filters )
-       │                                                                      │
-       ▼                                                                      ▼
-[ Drops connection via Firewall ] ◄───( adds ban rule to iptables )───────────┘
+[ Nginx Reverse Proxy ] ──( logs requests, status codes & User-Agents )──► /var/log/nginx/access.log
+       │                                                                            │
+       │                                                                            ▼
+       │                                                                   [ Fail2ban Daemon ]
+       │                                                                 ( evaluates 3 filters )
+       │                                                                            │
+       ▼                                                                            ▼
+[ Drops connection via Firewall ] ◄───( adds ban rule to firewall )─────────────────┘
 ```
 
-1. Nginx logs all incoming requests, status codes, and user-agents to `/var/log/nginx/access.log`.
-2. The Fail2ban daemon monitors the access log in real time against three targeted filters:
-   - **Vulnerability Scanner Filter (`nginx-scanner`)**: Catches probes for `.env`, `wp-config.php`, `.git`, `.bak`, `.sql`, etc.
-   - **Repetitive 404 Filter (`nginx-404`)**: Limits aggressive brute-force path scanning.
-   - **Automated Bot Filter (`nginx-badbots`)**: Catches automated HTTP scraping tools (`curl`, `wget`, `python`, `scrapy`, etc.) targeting web endpoints.
-3. If an IP exceeds the configured retry limit, Fail2ban immediately bans the IP via `iptables` / `nftables`.
+1. Nginx logs all incoming requests, status codes, and User-Agents to `/var/log/nginx/access.log`.
+2. The Fail2ban daemon monitors the access log against three conservative filters designed to **avoid false bans on legitimate traffic**:
+   - **Vulnerability Scanner Filter (`nginx-scanner`)**: Catches direct probes for well-known sensitive/CMS paths (`/.env`, `/wp-config.php`, `/wp-login.php`, `/xmlrpc.php`, `/.git`, `/.htaccess`, `/phpinfo.php`) and raw binary protocol probes (hex-escaped `\x...` requests returning `400`). Legitimate document downloads, searches, and API calls under `/api/`, `/files/`, and `/view/` are never matched.
+   - **Aggressive 404 Filter (`nginx-404`)**: Catches high-rate directory fuzzing while exempting `/api/`, `/mcp/`, `/.well-known/`, and standard browser assets (`favicon.ico`, `robots.txt`, `apple-touch-icon`).
+   - **Known Attack Tool Filter (`nginx-badbots`)**: Blocks unmistakable vulnerability scanner User-Agents (`nikto`, `sqlmap`, `nuclei`, `zgrab`, `masscan`, `gobuster`, `dirbuster`, `wpscan`) without penalizing legitimate scripting tools (`curl`, `wget`, `python`) used by API, webhook, or MCP clients.
+3. If an IP exceeds the configured threshold, Fail2ban temporarily or persistently bans it at the host firewall.
 
 ---
 
 ## Prerequisites
 
-- Coneshare deployed with an Nginx reverse proxy on the host (see [Nginx Reverse Proxy Setup](reverse-proxy.md)).
+- Coneshare deployed directly behind a host Nginx reverse proxy (see [Nginx Reverse Proxy Setup](reverse-proxy.md)).
 - Root or `sudo` access on the host server.
+
+!!! warning "Do Not Use Host Fail2ban Behind Cloudflare / CDN Without Real-IP Rules"
+    If your server sits behind **Cloudflare**, another CDN, or a cloud load balancer (`10.x` / `172.16.x`):
+
+    - Without Nginx `ngx_http_realip_module` (`set_real_ip_from`), Fail2ban will either see the load balancer's private IP (which is in `ignoreip` and never banned) or **ban the CDN edge IP and block legitimate users**.
+    - Even with `Real-IP` enabled, host firewall bans cannot drop traffic already proxied through a CDN—use your CDN's WAF / rate-limiting rules instead.
 
 ---
 
@@ -72,41 +81,42 @@ sudo systemctl enable --now fail2ban
 
 ## Step 2: Create the Filter Definitions
 
-Create the three filter definitions in `/etc/fail2ban/filter.d/`:
+Create the three simple filter definitions in `/etc/fail2ban/filter.d/`:
 
 ### 1. Vulnerability Scanner Filter (`nginx-scanner.conf`)
 
-Catches requests targeting sensitive configuration files, version control metadata, and database backups.
+Catches requests probing root paths that never exist in Coneshare (`/.env`, `/wp-config.php`, `/wp-login.php`, `/xmlrpc.php`, `/.git`, `/.htaccess`, `/phpinfo.php`)—including cases where the SPA fallback returns `200`—as well as raw binary probes (TLS/SMB payloads logged with `\x` escapes returning `400`):
 
 Create `/etc/fail2ban/filter.d/nginx-scanner.conf`:
 
 ```ini
 [Definition]
-failregex = <HOST> -.*"(GET|POST).*?(\/\.env|wp-config\.php|\.git|\.htaccess|\.bak|\.sql).*" (200|403|404)
+failregex = ^<HOST> -.*"(?:GET|POST|HEAD) \/(?:[^\s"]*\/)?(?:\.env[^\s"?]*|wp-config\.php|wp-login\.php|xmlrpc\.php|\.git|\.htaccess|phpinfo\.php)(?:[?\/ ][^"]*)?" (?:200|403|404) \d+
+            ^<HOST> -.*"\\x[0-9a-fA-F]{2}[^"]*" 400 \d+
 ignoreregex =
 ```
 
-### 2. Excessive 404 Scanner Filter (`nginx-404.conf`)
+### 2. Aggressive 404 Scanner Filter (`nginx-404.conf`)
 
-Catches aggressive directory fuzzing and crawler scans producing frequent 404 responses.
+Catches high-frequency path brute-forcing while ignoring `/api/`, `/mcp/`, `/.well-known/` (used by OAuth/MCP discovery), and common browser asset lookups:
 
 Create `/etc/fail2ban/filter.d/nginx-404.conf`:
 
 ```ini
 [Definition]
-failregex = <HOST> -.*"(GET|POST).*" 404
-ignoreregex =
+failregex = ^<HOST> -.*"(?:GET|POST|HEAD) [^"]*" 404 \d+
+ignoreregex = "(?:GET|POST|HEAD) (?:\/api\/|\/mcp\/|\/\.well-known\/|\/favicon\.ico|\/robots\.txt|\/apple-touch-icon)
 ```
 
-### 3. Bad Bots & Scraping Tools Filter (`nginx-badbots.conf`)
+### 3. Known Attack Tool Filter (`nginx-badbots.conf`)
 
-Detects common scripting user-agents used by automated scanning and scraping tools.
+Detects dedicated vulnerability scanners case-insensitively (`(?i)`), while leaving legitimate HTTP clients (`curl`, `wget`, `python-httpx`, MCP clients) untouched:
 
 Create `/etc/fail2ban/filter.d/nginx-badbots.conf`:
 
 ```ini
 [Definition]
-failregex = <HOST> -.*"(GET|POST).*" .* "(curl|wget|python|aiohttp|scrapy|httpclient)"
+failregex = (?i)^<HOST> -.*"(?:GET|POST|HEAD) [^"]*" \d+ \d+ "[^"]*" "[^"]*(?:nikto|sqlmap|nuclei|zgrab|masscan|gobuster|dirbuster|wpscan)[^"]*"
 ignoreregex =
 ```
 
@@ -132,8 +142,9 @@ maxretry = 3
 # Whitelist trusted IP addresses (your office/home IP, LAN subnets, and localhost)
 ignoreip = 127.0.0.1/8 ::1 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
 
-# Block traffic at firewall level using iptables multiport
-banaction = iptables-multiport
+# Firewall backend: use nftables-multiport on modern Ubuntu (22.04+), Debian (12+), and RHEL (9+)
+# Switch to iptables-multiport if your host uses legacy iptables
+banaction = nftables-multiport
 
 # -------------------------------------------------------------
 # 1. Vulnerability & Sensitive Path Scanners
@@ -143,35 +154,37 @@ enabled  = true
 port     = http,https
 filter   = nginx-scanner
 logpath  = /var/log/nginx/access.log
-maxretry = 2
+maxretry = 3
+findtime = 600
 bantime  = 86400
 
 # -------------------------------------------------------------
-# 2. Repeated 404 Not Found Scans (Aggressive Directory Fuzzing)
+# 2. Repeated 404 Not Found Scans (High-Rate Fuzzing)
 # -------------------------------------------------------------
 [nginx-404]
 enabled  = true
 port     = http,https
 filter   = nginx-404
 logpath  = /var/log/nginx/access.log
-maxretry = 20
+maxretry = 30
 findtime = 60
-bantime  = 43200
+bantime  = 3600
 
 # -------------------------------------------------------------
-# 3. Bad Bots / Automated Tool Probes
+# 3. Known Attack Tool Probes
 # -------------------------------------------------------------
 [nginx-badbots]
 enabled  = true
 port     = http,https
 filter   = nginx-badbots
 logpath  = /var/log/nginx/access.log
-maxretry = 2
+maxretry = 3
+findtime = 600
 bantime  = 86400
 ```
 
-!!! tip "Tuning `nginx-404` Thresholds"
-    For the `nginx-404` jail, set a higher `maxretry` (e.g., 20 retries within 60 seconds) so that regular users who encounter occasional missing assets or broken links are not accidentally banned.
+!!! tip "Conservative Defaults"
+    `nginx-404` uses a generous threshold (`30` non-exempt 404s within `60` seconds) and a short `1`-hour ban (`bantime = 3600`) so normal users clicking broken share links or refreshing pages are never locked out.
 
 ---
 
@@ -241,6 +254,14 @@ sudo fail2ban-client set nginx-scanner banip <IP_ADDRESS>
 
 ### Inspect Active Firewall Drop Rules
 
-```bash
-sudo iptables -L -n -v | grep f2b
-```
+=== "nftables (Modern Linux)"
+
+    ```bash
+    sudo nft list table inet f2b-table
+    ```
+
+=== "iptables (Legacy)"
+
+    ```bash
+    sudo iptables -L -n -v | grep f2b
+    ```
