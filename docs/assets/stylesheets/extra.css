@@ -1,14 +1,485 @@
-/* Slightly increase content readability site-wide */
+/* Align Coneshare Admin Docs visual system with www.coneshare.com (portal) */
+
+/* System font stack (zero external Google Fonts network requests) */
 :root {
-  --md-text-font-size: 0.86rem;
+  --md-text-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --md-code-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
+/* ==========================================================================
+   Color tokens (Tailwind Gray scale + crisp monochrome contrast)
+   ========================================================================== */
+[data-md-color-scheme="default"] {
+  --md-default-bg-color: #ffffff;
+  --md-default-bg-color--light: rgba(255, 255, 255, 0.9);
+  --md-default-bg-color--lighter: rgba(255, 255, 255, 0.7);
+  --md-default-bg-color--lightest: rgba(255, 255, 255, 0.12);
+
+  --md-default-fg-color: #1f2937;
+  --md-default-fg-color--light: #4b5563;
+  --md-default-fg-color--lighter: #6b7280;
+  --md-default-fg-color--lightest: #e5e7eb;
+
+  --md-primary-fg-color: #ffffff;
+  --md-primary-fg-color--light: #f9fafb;
+  --md-primary-fg-color--dark: #f3f4f6;
+  --md-primary-bg-color: #111827;
+  --md-primary-bg-color--light: #374151;
+
+  --md-accent-fg-color: #111827;
+  --md-accent-fg-color--transparent: rgba(17, 24, 39, 0.08);
+  --md-accent-bg-color: #ffffff;
+  --md-accent-bg-color--light: #f9fafb;
+
+  --md-typeset-color: #374151;
+  --md-typeset-a-color: #111827;
+
+  --md-code-fg-color: #1f2937;
+  --md-code-bg-color: #f3f4f6;
+
+  --md-footer-bg-color: #f9fafb;
+  --md-footer-bg-color--dark: #f9fafb;
+  --md-footer-fg-color: #374151;
+  --md-footer-fg-color--light: #6b7280;
+  --md-footer-fg-color--lighter: #9ca3af;
+}
+
+/* Neutralize optional dark mode so it uses clean charcoal rather than blue slate */
+[data-md-color-scheme="slate"] {
+  --md-default-bg-color: #0b0f17;
+  --md-default-fg-color: #e5e7eb;
+  --md-default-fg-color--light: #9ca3af;
+  --md-default-fg-color--lighter: #6b7280;
+  --md-default-fg-color--lightest: #1f2937;
+  --md-primary-fg-color: #111827;
+  --md-primary-bg-color: #f9fafb;
+  --md-accent-fg-color: #f9fafb;
+  --md-accent-bg-color: #0b0f17;
+  --md-typeset-color: #d1d5db;
+  --md-typeset-a-color: #f9fafb;
+  --md-code-bg-color: #161b26;
+  --md-footer-bg-color: #090d14;
+  --md-footer-bg-color--dark: #090d14;
+}
+
+[data-md-color-scheme="slate"] .md-header__button.md-logo img,
+[data-md-color-scheme="slate"] .md-nav__button.md-logo img {
+  filter: invert(1);
+}
+
+/* ==========================================================================
+   Announcement Banner (Matches portal/components/AnnouncementBanner.jsx)
+   ========================================================================== */
+.md-banner {
+  background-color: #111827;
+  color: #e5e7eb;
+  border-bottom: 1px solid #1f2937;
+}
+
+.md-banner__inner {
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.cs-announce-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.6rem;
+  text-align: center;
+}
+
+.cs-announce-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  color: #111827;
+  padding: 0.08rem 0.5rem;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.cs-announce-text {
+  color: #e5e7eb;
+}
+
+.md-banner .md-typeset a.cs-announce-link,
+.md-banner .md-typeset a.cs-announce-link:visited {
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.md-banner .md-typeset a.cs-announce-link:hover,
+.md-banner .md-typeset a.cs-announce-link:focus {
+  color: #ffffff;
+  opacity: 0.92;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ==========================================================================
+   Header & Navigation Bar
+   ========================================================================== */
+.md-header {
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: none !important;
+}
+
+[data-md-color-scheme="slate"] .md-header {
+  border-bottom-color: #1f2937;
+}
+
+.md-header__inner {
+  min-height: 3.5rem;
+}
+
+.md-header__button.md-logo {
+  padding: 0.35rem;
+  margin: 0.25rem;
+}
+
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+  height: 1.5rem;
+  width: auto;
+}
+
+.cs-brand-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.cs-brand-name {
+  font-weight: 700;
+  font-size: 0.84rem;
+  letter-spacing: -0.015em;
+  color: #111827;
+}
+
+[data-md-color-scheme="slate"] .cs-brand-name {
+  color: #f9fafb;
+}
+
+.cs-admin-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background-color: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  color: #374151;
+  padding: 0.1rem 0.48rem;
+  font-size: 0.6rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+
+[data-md-color-scheme="slate"] .cs-admin-badge {
+  background-color: #1f2937;
+  border-color: #374151;
+  color: #d1d5db;
+}
+
+@media screen and (max-width: 47.9375em) {
+  .cs-admin-badge {
+    display: none;
+  }
+}
+
+.cs-header-links {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-right: 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.cs-header-links a {
+  color: #4b5563;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
+.cs-header-links a:hover {
+  color: #111827;
+}
+
+[data-md-color-scheme="slate"] .cs-header-links a {
+  color: #9ca3af;
+}
+
+[data-md-color-scheme="slate"] .cs-header-links a:hover {
+  color: #ffffff;
+}
+
+@media screen and (max-width: 61.9375em) {
+  .cs-header-links {
+    display: none;
+  }
+}
+
+/* Search bar styling on white header */
+[data-md-color-scheme="default"] .md-search__form {
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  color: #4b5563;
+}
+
+[data-md-color-scheme="default"] .md-search__form:hover {
+  background-color: #f3f4f6;
+  border-color: #d1d5db;
+}
+
+[data-md-color-scheme="default"] .md-search__input,
+[data-md-color-scheme="default"] .md-search__input::placeholder,
+[data-md-color-scheme="default"] .md-search__icon {
+  color: #4b5563;
+}
+
+/* ==========================================================================
+   Sidebar & Table of Contents
+   ========================================================================== */
+.md-nav {
+  font-size: 0.72rem;
+}
+
+.md-nav--primary .md-nav__item--section > .md-nav__link {
+  font-size: 0.64rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  color: #6b7280;
+  margin-top: 1.05rem;
+}
+
+.md-nav__link {
+  border-radius: 0.375rem;
+  padding: 0.32rem 0.55rem;
+  margin-top: 0.08rem;
+  margin-bottom: 0.08rem;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+[data-md-color-scheme="default"] .md-nav__link:hover {
+  color: #111827;
+  background-color: #f9fafb;
+}
+
+[data-md-color-scheme="default"] .md-nav__link--active,
+[data-md-color-scheme="default"] .md-nav__item .md-nav__link--active {
+  color: #111827;
+  font-weight: 600;
+  background-color: #f3f4f6;
+}
+
+[data-md-color-scheme="slate"] .md-nav__link--active,
+[data-md-color-scheme="slate"] .md-nav__item .md-nav__link--active {
+  color: #ffffff;
+  font-weight: 600;
+  background-color: #1f2937;
+}
+
+/* ==========================================================================
+   Main Typography & Prose Elements (Aligned with Tailwind Typography)
+   ========================================================================== */
 .md-typeset {
-  font-size: 0.86rem;
+  font-size: 0.78rem;
+  line-height: 1.68;
 }
 
-/* Match admonitions and details font size to body text */
+.md-typeset h1 {
+  color: #111827;
+  font-weight: 700;
+  font-size: 1.55rem;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.85rem;
+}
+
+.md-typeset h2 {
+  color: #111827;
+  font-weight: 700;
+  font-size: 1.18rem;
+  letter-spacing: -0.02em;
+  padding-bottom: 0.32rem;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.md-typeset h3 {
+  color: #111827;
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+[data-md-color-scheme="slate"] .md-typeset h1,
+[data-md-color-scheme="slate"] .md-typeset h2,
+[data-md-color-scheme="slate"] .md-typeset h3 {
+  color: #f9fafb;
+}
+
+[data-md-color-scheme="slate"] .md-typeset h2 {
+  border-bottom-color: #1f2937;
+}
+
+.md-typeset a {
+  text-decoration: underline;
+  text-decoration-color: #d1d5db;
+  text-underline-offset: 3px;
+}
+
+.md-typeset a:hover {
+  text-decoration-color: currentColor;
+}
+
+.md-typeset .headerlink {
+  text-decoration: none;
+}
+
+/* Inline code & code blocks */
+.md-typeset code {
+  border-radius: 0.25rem;
+  font-size: 0.85em;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.md-typeset pre > code {
+  border-radius: 0.5rem;
+  border: 1px solid #e5e7eb;
+}
+
+[data-md-color-scheme="slate"] .md-typeset pre > code {
+  border-color: #1f2937;
+}
+
+/* Admonitions & collapsible details (flat portal style) */
 .md-typeset .admonition,
 .md-typeset details {
+  font-size: 0.76rem;
+  border-radius: 0.5rem;
+  border-width: 1px;
+  border-left-width: 3px;
+  box-shadow: none;
+}
+
+/* Tables */
+.md-typeset table:not([class]) {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  box-shadow: none;
+  font-size: 0.75rem;
+}
+
+[data-md-color-scheme="default"] .md-typeset table:not([class]) th {
+  background-color: #f9fafb;
+  color: #111827;
+  font-weight: 600;
+}
+
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) {
+  border-color: #1f2937;
+}
+
+/* ==========================================================================
+   Homepage Admin Handbook Cards
+   ========================================================================== */
+.cs-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.4rem 0 1.8rem;
+}
+
+@media screen and (max-width: 44rem) {
+  .cs-card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cs-card {
+  display: block;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  padding: 1.15rem 1.25rem;
+  background-color: #ffffff;
+  text-decoration: none !important;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.cs-card:hover {
+  border-color: #9ca3af;
+  background-color: #f9fafb;
+}
+
+.cs-card-eyebrow {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6b7280;
+  margin-bottom: 0.25rem;
+}
+
+.cs-card-title {
+  display: block;
   font-size: 0.86rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.3rem;
+}
+
+.cs-card-desc {
+  display: block;
+  font-size: 0.74rem;
+  line-height: 1.55;
+  color: #4b5563;
+  margin: 0;
+}
+
+[data-md-color-scheme="slate"] .cs-card {
+  background-color: #111827;
+  border-color: #1f2937;
+}
+
+[data-md-color-scheme="slate"] .cs-card:hover {
+  border-color: #4b5563;
+  background-color: #161e2e;
+}
+
+[data-md-color-scheme="slate"] .cs-card-title {
+  color: #f9fafb;
+}
+
+[data-md-color-scheme="slate"] .cs-card-desc {
+  color: #9ca3af;
+}
+
+/* ==========================================================================
+   Footer alignment
+   ========================================================================== */
+.md-footer {
+  border-top: 1px solid #e5e7eb;
+}
+
+.md-footer-meta {
+  border-top: 1px solid #e5e7eb;
+}
+
+[data-md-color-scheme="slate"] .md-footer,
+[data-md-color-scheme="slate"] .md-footer-meta {
+  border-top-color: #1f2937;
 }

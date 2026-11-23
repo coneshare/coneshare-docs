@@ -1,61 +1,49 @@
-site_name: Coneshare Docs
+site_name: Coneshare Admin Docs
 site_url: https://docs.coneshare.com
 site_author: Coneshare
 site_description: >-
-  Coneshare provides secure document sharing, in-depth analytics, and virtual data rooms as a self-hosted alternative to DocSend.
+  Official server administrator handbook for deploying, securing, upgrading, and operating self-hosted Coneshare instances.
 
 # Copyright
 copyright: Copyright &copy; 2026 Coneshare
 
 theme:
   name: material
-  logo: assets/logo.png
+  custom_dir: overrides
+  logo: assets/logo.svg
   favicon: assets/icon.ico
   language: en
-  font:
-    text: Roboto
-    code: Roboto Mono
+  font: false
   features:
     - content.code.copy
     - search.suggest
     - search.highlight
+    - navigation.sections
+    - navigation.footer
+    - navigation.top
 
   palette:
-    # - primary: indigo
-    # - accent: deep purple
-
-    # # Palette toggle for automatic mode
-    # - media: "(prefers-color-scheme)"
-    #   toggle:
-    #     icon: material/brightness-auto
-    #     name: Switch to light mode
-
-    # Palette toggle for light mode
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
+    # Default light mode aligned with www.coneshare.com
+    - scheme: default
       primary: white
       accent: black
       toggle:
-        icon: material/weather-sunny
+        icon: material/weather-night
         name: Switch to dark mode
 
-    # Palette toggle for dark mode
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
+    # Optional dark mode for reading long operational guides
+    - scheme: slate
       primary: black
       accent: white
       toggle:
-        icon: material/weather-night
+        icon: material/weather-sunny
         name: Switch to light mode
 # Plugins
 plugins:
-  # - blog
   - search:
       separator: '[\s\u200b\-_,:!=\[\]()"`/]+|\.(?!\d)|&[lg]t;|(?!\b)(?=[A-Z][a-z])'
   - minify:
       minify_html: true
-  # - git-revision-date-localized:
-  #     enable_creation_date: true
 
 # Extensions
 markdown_extensions:
@@ -109,9 +97,10 @@ markdown_extensions:
 
 extra:
   homepage: en/
+  generator: false
   alternate:
     - name: English
-      link: /en/ 
+      link: /en/
       lang: en
 
 extra_css:
@@ -119,21 +108,23 @@ extra_css:
 
 # Page tree
 nav:
-  - Home: en/index.md
-  - Quick Start: en/quick-start.md
-  - Settings: en/settings.md
-  - Logging & Log Viewer: en/logging.md
-  - Reverse Proxy:
+  - Overview: en/index.md
+  - Deployment & Configuration:
+    - Quick Start: en/quick-start.md
+    - Settings & Environment: en/settings.md
+    - Remote MCP Server: en/mcp-server.md
+    - File Request Embedding: en/file-request-embedding.md
+    - Cloud File Import:
+      - Google Drive: en/google-drive-integration-guide.md
+      - Dropbox: en/dropbox-integration-guide.md
+      - Nextcloud: en/nextcloud-integration-guide.md
+  - Reverse Proxy & Security:
     - Nginx Setup: en/reverse-proxy.md
     - Bot & Scanner Protection (Fail2ban): en/fail2ban.md
-  - Remote MCP Server: en/mcp-server.md
-  - Cloud File Import:
-    - Google Drive: en/google-drive-integration-guide.md
-    - Dropbox: en/dropbox-integration-guide.md
-    - Nextcloud: en/nextcloud-integration-guide.md    
-  - File Request Embedding: en/file-request-embedding.md
-  - File Request Virus Scan: en/file-request-virus-scan.md
-  - Backup and Recovery: en/backup.md
-  - Release and Upgrades: en/upgrade.md
-  - Release Notes: en/release-notes.md
-  - Uninstall: en/uninstall.md
+    - File Request Virus Scan: en/file-request-virus-scan.md
+  - Operations & Maintenance:
+    - Logging & Log Viewer: en/logging.md
+    - Backup and Recovery: en/backup.md
+    - Release and Upgrades: en/upgrade.md
+    - Release Notes: en/release-notes.md
+    - Uninstall: en/uninstall.md

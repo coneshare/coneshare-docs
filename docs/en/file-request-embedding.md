@@ -1,6 +1,6 @@
 # Configuring File Request Embedding Behind a Reverse Proxy
 
-Coneshare [File Request]((https://www.coneshare.com/features/file-requests)) pages can be embedded into trusted external portals, client intake pages, or partner workflows. This lets external users upload files from the page they already use while Coneshare still handles secure upload collection, policy enforcement, auditability, and notifications.
+Coneshare [File Request](https://www.coneshare.com/features/file-requests) pages can be embedded into trusted external portals, client intake pages, or partner workflows. This lets external users upload files from the page they already use while Coneshare still handles secure upload collection, policy enforcement, auditability, and notifications.
 
 !!! warning "Reverse Proxy Is Required"
     This setup is supported only when Coneshare is deployed behind a front reverse proxy (for example Nginx).
