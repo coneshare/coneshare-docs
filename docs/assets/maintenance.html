@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Coneshare — System Upgrade in Progress</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='384 170 244 281'%3E%3Cpath fill='%23111827' transform='translate(-6.8 21.5)' d='M508.45,158.37c22.6-.55,44.19,3.17,65.51,8.71c14.03,3.64,27.76,8.24,41.17,13.77c7.31,3.01,9.17,5.82,9.17,13.63.01,30.66.2,61.32-.06,91.97-.24,27.77-10.45,51.92-28.08,73.06-21.66,25.97-48.87,45.03-77.72,62.01-3.01,1.77-6.16,2.66-9.45.75-35.28-20.46-68.58-43.3-90.91-78.61-10.71-16.93-16.18-35.75-16.35-55.83-.26-31.16-.11-62.31-.1-93.47,0-7.96,2.08-11.04,9.53-13.95c31.18-12.15,63.18-20.73,97.29-22.04M461.34,304.71c-4.21,11.74-8.51,23.46-12.6,35.24-2.14,6.15-.51,11.21,4.64,15.41c3.38,2.75,7.14,4.88,11.18,6.51c26.6,10.71,53.94,10.03,81.47,5.05c8.88-1.61,17.35-4.74,24.86-9.95c7.16-4.97,8.87-10.23,6.21-18.46-.61-1.9-1.31-3.77-1.99-5.65-10.84-30.22-21.68-60.45-32.54-90.67-5.4-15.03-10.86-30.04-16.24-45.08-2.16-6.06-5.99-9.93-12.72-10.14-6.2-.19-10.56,3.09-13.39,9.98-.69,1.69-1.29,3.43-1.91,5.15-12.25,33.96-24.5,67.92-36.99,102.62Z'/%3E%3C/svg%3E"
+  />
+  <style>
+    :root {
+      --bg: #f9fafb;
+      --surface: #ffffff;
+      --surface-muted: #f9fafb;
+      --topbar-bg: rgba(255, 255, 255, 0.72);
+      --topbar-border: rgba(229, 231, 235, 0.65);
+      --border: #e5e7eb;
+      --border-subtle: #f3f4f6;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --text-faint: #9ca3af;
+      --btn-bg: #111827;
+      --btn-hover: #1f2937;
+      --btn-text: #ffffff;
+      --dot-amber: #d97706;
+      --dot-amber-ring: rgba(217, 119, 6, 0.22);
+      --dot-emerald: #059669;
+      --dot-emerald-ring: rgba(5, 150, 105, 0.22);
+      --dot-grid: rgba(17, 24, 39, 0.08);
+      --card-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --progress-track: rgba(17, 24, 39, 0.08);
+      --progress-bar: #111827;
+      --shimmer: rgba(255, 255, 255, 0.45);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #09090b;
+        --surface: #18181b;
+        --surface-muted: #27272a;
+        --topbar-bg: rgba(24, 24, 27, 0.72);
+        --topbar-border: rgba(39, 39, 42, 0.8);
+        --border: #27272a;
+        --border-subtle: rgba(39, 39, 42, 0.8);
+        --text-primary: #fafafa;
+        --text-secondary: #a1a1aa;
+        --text-muted: #a1a1aa;
+        --text-faint: #71717a;
+        --btn-bg: #fafafa;
+        --btn-hover: #e4e4e7;
+        --btn-text: #18181b;
+        --dot-amber: #f59e0b;
+        --dot-amber-ring: rgba(245, 158, 11, 0.25);
+        --dot-emerald: #10b981;
+        --dot-emerald-ring: rgba(16, 185, 129, 0.25);
+        --dot-grid: rgba(255, 255, 255, 0.07);
+        --card-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
+        --progress-track: rgba(250, 250, 250, 0.1);
+        --progress-bar: #fafafa;
+        --shimmer: rgba(9, 9, 11, 0.28);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Top subtle shimmer progress bar */
+    .top-progress {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 2.5px;
+      z-index: 50;
+      background: var(--progress-track);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .top-progress-fill {
+      position: relative;
+      width: 65%;
+      height: 100%;
+      background: var(--progress-bar);
+      overflow: hidden;
+    }
+
+    .top-progress-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, var(--shimmer) 50%, transparent 100%);
+    }
+
+    @keyframes nav-shimmer {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(100%); }
+    }
+
+    @keyframes dot-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 var(--dot-amber-ring); opacity: 1; }
+      50% { box-shadow: 0 0 0 5px var(--dot-amber-ring); opacity: 0.85; }
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .top-progress-fill::after {
+        animation: nav-shimmer 1.2s ease-in-out infinite;
+      }
+      .status-dot.is-pending {
+        animation: dot-pulse 2s ease-in-out infinite;
+      }
+      .icon-spin {
+        animation: spin 1s linear infinite;
+      }
+    }
+
+    /* Radial dot-grid header overlay (matches GateLayout.jsx) */
+    .dot-backdrop {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 24rem;
+      pointer-events: none;
+      background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+      -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 0%, #000 70%, transparent 100%);
+      mask-image: radial-gradient(ellipse 60% 70% at 50% 0%, #000 70%, transparent 100%);
+    }
+
+    /* Minimal top utility bar */
+    .topbar {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--topbar-bg);
+      border-bottom: 1px solid var(--topbar-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .topbar-logo {
+      width: 1.75rem;
+      height: 1.75rem;
+      flex-shrink: 0;
+    }
+
+    .topbar-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .lang-toggle {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.35rem 0.65rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .lang-toggle:hover {
+      color: var(--text-primary);
+      border-color: var(--text-faint);
+    }
+
+    /* Main centered viewport */
+    main {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem 3rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 28rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1.35rem 1.5rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .card-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      min-width: 0;
+    }
+
+    .card-logo-frame {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.25rem;
+      flex-shrink: 0;
+      color: var(--text-primary);
+    }
+
+    .card-brand-text {
+      min-width: 0;
+    }
+
+    .card-brand-title {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .card-brand-sub {
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .card-body {
+      padding: 1.5rem;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.35;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .description {
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      margin-bottom: 1.25rem;
+    }
+
+    .status-panel {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding: 0.75rem 0.875rem;
+      border-radius: 0.75rem;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.25rem;
+    }
+
+    .status-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 9999px;
+      background: var(--dot-amber);
+      flex-shrink: 0;
+    }
+
+    .status-dot.is-online {
+      background: var(--dot-emerald);
+      box-shadow: 0 0 0 4px var(--dot-emerald-ring);
+    }
+
+    .btn-primary {
+      width: 100%;
+      appearance: none;
+      border: none;
+      border-radius: 0.5rem;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.65rem 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: background-color 150ms ease, transform 100ms ease, opacity 150ms ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--btn-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: default;
+    }
+
+    .footer {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 0.6875rem;
+      color: var(--text-faint);
+    }
+
+    .footer a {
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    .bottom-spacer {
+      height: 1rem;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-progress" aria-hidden="true">
+    <div class="top-progress-fill" id="progress-fill"></div>
+  </div>
+
+  <div class="dot-backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-brand">
+      <svg class="topbar-logo" viewBox="384.3359580052493 170.688 243.23359580052494 280.896" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true">
+        <path transform="translate(-6.799324 21.531197)" d="M508.454773,158.37381c22.603332-.552963,44.189819,3.171432,65.512451,8.705459c14.030884,3.641541,27.760132,8.244202,41.168701,13.766236c7.308106,3.009674,9.169678,5.823883,9.17157,13.627441.007446,30.65741.202942,61.316559-.059265,91.971726-.237488,27.768158-10.446594,51.918579-28.081909,73.058776-21.660828,25.965821-48.869202,45.030945-77.719055,62.011719-3.011231,1.77237-6.157227,2.663666-9.453034.752533-35.27713-20.455719-68.578522-43.297516-90.913574-78.610199-10.710205-16.933349-16.184265-35.754974-16.349609-55.827423-.256623-31.155121-.108826-62.313675-.099152-93.470764.002502-7.95549,2.076233-11.040268,9.533081-13.945526c31.17868-12.147583,63.176025-20.726898,97.289795-22.039978M461.335144,304.708313c-4.21286,11.743561-8.510376,23.457733-12.603821,35.242767-2.136108,6.149842-.509002,11.20987,4.644226,15.405426c3.375183,2.747986,7.13916,4.881287,11.18451,6.510559c26.597229,10.712098,53.93927,10.032441,81.473327,5.046143c8.879395-1.608063,17.352112-4.740997,24.859619-9.954163c7.161866-4.973083,8.869507-10.229827,6.210144-18.462249-.613403-1.898804-1.312866-3.770081-1.986938-5.648957-10.843323-30.222595-21.681458-60.447021-32.537354-90.665084-5.400329-15.032029-10.864685-30.041108-16.238342-45.082627-2.164062-6.057373-5.987182-9.93074-12.721313-10.14032-6.199341-.192962-10.564881,3.089936-13.387177,9.978043-.693512,1.692566-1.28595,3.427048-1.907013,5.148697-12.25058,33.959946-24.498504,67.920837-36.989868,102.621765Z"/>
+        <path transform="translate(-6.799323 21.531197)" d="M473.829468,354.386841c-16.247345-5.857575-16.842377-7.528198-11.093201-23.336456c13.41919-36.89798,26.618439-73.875916,39.912354-110.819428.619445-1.721344,1.336242-3.408295,1.933319-5.136963c1.418548-4.107254,4.29953-6.336914,8.612457-6.259781c4.281799.076599,7.083252,2.372681,8.527588,6.452759c2.997009,8.465912,6.094726,16.896103,9.134765,25.346848c11.653931,32.395752,23.308045,64.791442,34.945679,97.193023c2.340698,6.516968.601319,10.746002-5.866455,13.691651-9.479797,4.317444-19.542114,6.896179-29.862121,7.424987-18.769532.96167-37.616547,1.697449-56.244385-4.55664m63.858886-43.812836c-.43341-3.729248,1.776429-8.80603-1.516662-10.902649-4.183289-2.663421-3.414368-5.858002-3.526001-9.325531-.368836-11.464538-8.084778-20.414673-18.127197-21.006439-11.792725-.694916-20.318726,7.839081-20.570526,20.569031-.070221,3.551178.806793,7.312835-3.729706,9.336303-1.831696.817078-1.904816,3.332001-1.899201,5.396637.024842,9.160187-.069061,18.321656.055237,27.480256.072907,5.374664,2.304413,7.524017,7.685974,7.558044c11.324951.071625,22.651032.075317,33.975922-.001617c5.30249-.036042,7.543335-2.309144,7.617431-7.6391.094849-6.827331.030335-13.656829.034729-21.464935Z"/>
+        <path transform="translate(-6.799324 21.531197)" d="M523.553101,287.764893c.127014,1.080932.232116,1.738983.264892,2.400543.377136,7.60675.05127,7.956939-7.379639,7.986786-1.327331.00534-2.763061.332763-3.961425-.059906-3.409546-1.117157-9.340393,3.406524-9.853363-4.33899-.749207-11.313507,2.354797-14.684753,9.264221-15.931701c5.845123-1.054871,10.397858,2.984619,11.665314,9.943268Z"/>
+        <path transform="translate(-6.799324 21.531197)" d="M519.534241,311.60437c2.34198,3.440186,2.298523,6.565796.065124,9.556305-1.049011,1.404633-1.56958,2.897217-1.567566,4.605103.003784,3.31134-1.555786,4.617401-4.931396,4.66809-3.596741.054017-4.751801-1.511383-4.474945-4.789764.134186-1.588776-.697846-2.840393-1.566406-4.08551-2.602936-3.731476-2.851532-7.396393.634857-10.735169c3.202057-3.066498,7.233642-2.854461,11.840332.780945Z"/>
+      </svg>
+      <span class="topbar-name">Coneshare</span>
+    </div>
+    <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch language">中文</button>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="card" role="status" aria-live="polite">
+        <div class="card-header">
+          <div class="card-brand">
+            <div class="card-logo-frame" aria-hidden="true">
+              <svg width="22" height="22" viewBox="384.3359580052493 170.688 243.23359580052494 280.896" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+                <path transform="translate(-6.799324 21.531197)" d="M508.454773,158.37381c22.603332-.552963,44.189819,3.171432,65.512451,8.705459c14.030884,3.641541,27.760132,8.244202,41.168701,13.766236c7.308106,3.009674,9.169678,5.823883,9.17157,13.627441.007446,30.65741.202942,61.316559-.059265,91.971726-.237488,27.768158-10.446594,51.918579-28.081909,73.058776-21.660828,25.965821-48.869202,45.030945-77.719055,62.011719-3.011231,1.77237-6.157227,2.663666-9.453034.752533-35.27713-20.455719-68.578522-43.297516-90.913574-78.610199-10.710205-16.933349-16.184265-35.754974-16.349609-55.827423-.256623-31.155121-.108826-62.313675-.099152-93.470764.002502-7.95549,2.076233-11.040268,9.533081-13.945526c31.17868-12.147583,63.176025-20.726898,97.289795-22.039978M461.335144,304.708313c-4.21286,11.743561-8.510376,23.457733-12.603821,35.242767-2.136108,6.149842-.509002,11.20987,4.644226,15.405426c3.375183,2.747986,7.13916,4.881287,11.18451,6.510559c26.597229,10.712098,53.93927,10.032441,81.473327,5.046143c8.879395-1.608063,17.352112-4.740997,24.859619-9.954163c7.161866-4.973083,8.869507-10.229827,6.210144-18.462249-.613403-1.898804-1.312866-3.770081-1.986938-5.648957-10.843323-30.222595-21.681458-60.447021-32.537354-90.665084-5.400329-15.032029-10.864685-30.041108-16.238342-45.082627-2.164062-6.057373-5.987182-9.93074-12.721313-10.14032-6.199341-.192962-10.564881,3.089936-13.387177,9.978043-.693512,1.692566-1.28595,3.427048-1.907013,5.148697-12.25058,33.959946-24.498504,67.920837-36.989868,102.621765Z"/>
+                <path transform="translate(-6.799323 21.531197)" d="M473.829468,354.386841c-16.247345-5.857575-16.842377-7.528198-11.093201-23.336456c13.41919-36.89798,26.618439-73.875916,39.912354-110.819428.619445-1.721344,1.336242-3.408295,1.933319-5.136963c1.418548-4.107254,4.29953-6.336914,8.612457-6.259781c4.281799.076599,7.083252,2.372681,8.527588,6.452759c2.997009,8.465912,6.094726,16.896103,9.134765,25.346848c11.653931,32.395752,23.308045,64.791442,34.945679,97.193023c2.340698,6.516968.601319,10.746002-5.866455,13.691651-9.479797,4.317444-19.542114,6.896179-29.862121,7.424987-18.769532.96167-37.616547,1.697449-56.244385-4.55664m63.858886-43.812836c-.43341-3.729248,1.776429-8.80603-1.516662-10.902649-4.183289-2.663421-3.414368-5.858002-3.526001-9.325531-.368836-11.464538-8.084778-20.414673-18.127197-21.006439-11.792725-.694916-20.318726,7.839081-20.570526,20.569031-.070221,3.551178.806793,7.312835-3.729706,9.336303-1.831696.817078-1.904816,3.332001-1.899201,5.396637.024842,9.160187-.069061,18.321656.055237,27.480256.072907,5.374664,2.304413,7.524017,7.685974,7.558044c11.324951.071625,22.651032.075317,33.975922-.001617c5.30249-.036042,7.543335-2.309144,7.617431-7.6391.094849-6.827331.030335-13.656829.034729-21.464935Z"/>
+                <path transform="translate(-6.799324 21.531197)" d="M523.553101,287.764893c.127014,1.080932.232116,1.738983.264892,2.400543.377136,7.60675.05127,7.956939-7.379639,7.986786-1.327331.00534-2.763061.332763-3.961425-.059906-3.409546-1.117157-9.340393,3.406524-9.853363-4.33899-.749207-11.313507,2.354797-14.684753,9.264221-15.931701c5.845123-1.054871,10.397858,2.984619,11.665314,9.943268Z"/>
+                <path transform="translate(-6.799324 21.531197)" d="M519.534241,311.60437c2.34198,3.440186,2.298523,6.565796.065124,9.556305-1.049011,1.404633-1.56958,2.897217-1.567566,4.605103.003784,3.31134-1.555786,4.617401-4.931396,4.66809-3.596741.054017-4.751801-1.511383-4.474945-4.789764.134186-1.588776-.697846-2.840393-1.566406-4.08551-2.602936-3.731476-2.851532-7.396393.634857-10.735169c3.202057-3.066498,7.233642-2.854461,11.840332.780945Z"/>
+              </svg>
+            </div>
+            <div class="card-brand-text">
+              <span class="card-brand-title">Coneshare</span>
+              <span class="card-brand-sub" id="subtitle">Secure File Share</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <h1 id="heading">System upgrade in progress</h1>
+          <p class="description" id="description">
+            Coneshare is currently restarting or applying updates. Your documents and share links are safe, and this page will refresh automatically once the service is back online.
+          </p>
+
+          <div class="status-panel">
+            <span class="status-dot is-pending" id="status-dot" aria-hidden="true"></span>
+            <span id="status-text">Checking service status… Retrying in 5s</span>
+          </div>
+
+          <button type="button" class="btn-primary" id="retry-btn">
+            <svg id="retry-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+              <path d="M21 3v5h-5"/>
+            </svg>
+            <span id="retry-label">Check Now</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span id="powered-by">Powered by</span>
+        <a href="https://www.coneshare.com/" target="_blank" rel="noopener noreferrer">Coneshare</a>
+      </div>
+    </div>
+  </main>
+
+  <div class="bottom-spacer" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      var COPY = {
+        en: {
+          pageTitle: "Coneshare — System Upgrade in Progress",
+          langToggle: "中文",
+          subtitle: "Secure File Share",
+          heading: "System upgrade in progress",
+          description:
+            "Coneshare is currently restarting or applying updates. Your documents and share links are safe, and this page will refresh automatically once the service is back online.",
+          retryBtn: "Check Now",
+          checking: "Checking service…",
+          retrying: function (sec) {
+            return "Checking service status… Retrying in " + sec + "s";
+          },
+          online: "Service is back online! Refreshing…",
+          preview: "Preview mode (local file) — health check disabled.",
+          poweredBy: "Powered by"
+        },
+        zh: {
+          pageTitle: "Coneshare — 系统正在升级中",
+          langToggle: "EN",
+          subtitle: "安全文档分享",
+          heading: "系统正在升级中",
+          description:
+            "Coneshare 正在重启或更新服务。您的文档与分享链接均安全无虞，服务恢复后本页面将自动刷新。",
+          retryBtn: "立即刷新检查",
+          checking: "正在检测服务…",
+          retrying: function (sec) {
+            return "正在检测服务状态… " + sec + " 秒后自动重试";
+          },
+          online: "服务已恢复，正在刷新页面…",
+          preview: "本地预览模式 — 已暂停健康检查。",
+          poweredBy: "Powered by"
+        }
+      };
+
+      var lang = /^zh\b/i.test(navigator.language || "") ? "zh" : "en";
+      var isLocalPreview = window.location.protocol === "file:";
+      var isOnline = false;
+      var isChecking = false;
+      var attempts = 0;
+      var countdown = 5;
+      var tickTimer = null;
+
+      var els = {
+        langToggle: document.getElementById("lang-toggle"),
+        subtitle: document.getElementById("subtitle"),
+        heading: document.getElementById("heading"),
+        description: document.getElementById("description"),
+        statusDot: document.getElementById("status-dot"),
+        statusText: document.getElementById("status-text"),
+        retryBtn: document.getElementById("retry-btn"),
+        retryIcon: document.getElementById("retry-icon"),
+        retryLabel: document.getElementById("retry-label"),
+        poweredBy: document.getElementById("powered-by"),
+        progressFill: document.getElementById("progress-fill")
+      };
+
+      function getIntervalSeconds() {
+        if (attempts >= 24) return 15;
+        if (attempts >= 12) return 10;
+        return 5;
+      }
+
+      function renderStatus() {
+        var t = COPY[lang];
+        if (isOnline) {
+          els.statusText.textContent = t.online;
+        } else if (isLocalPreview) {
+          els.statusText.textContent = t.preview;
+        } else if (isChecking) {
+          els.statusText.textContent = t.checking;
+        } else {
+          els.statusText.textContent = t.retrying(countdown);
+        }
+      }
+
+      function applyLanguage() {
+        var t = COPY[lang];
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+        document.title = t.pageTitle;
+        els.langToggle.textContent = t.langToggle;
+        els.subtitle.textContent = t.subtitle;
+        els.heading.textContent = t.heading;
+        els.description.textContent = t.description;
+        els.retryLabel.textContent = t.retryBtn;
+        els.poweredBy.textContent = t.poweredBy;
+        renderStatus();
+      }
+
+      function setOnlineState() {
+        isOnline = true;
+        isChecking = false;
+        if (tickTimer) {
+          clearInterval(tickTimer);
+          tickTimer = null;
+        }
+        els.statusDot.classList.remove("is-pending");
+        els.statusDot.classList.add("is-online");
+        els.retryBtn.disabled = true;
+        els.retryIcon.classList.remove("icon-spin");
+        els.progressFill.style.width = "100%";
+        renderStatus();
+        setTimeout(function () {
+          window.location.reload();
+        }, 400);
+      }
+
+      function checkHealth() {
+        if (isOnline || isChecking) return;
+
+        if (isLocalPreview) {
+          els.retryIcon.classList.add("icon-spin");
+          els.retryBtn.disabled = true;
+          renderStatus();
+          setTimeout(function () {
+            els.retryIcon.classList.remove("icon-spin");
+            els.retryBtn.disabled = false;
+          }, 500);
+          return;
+        }
+
+        isChecking = true;
+        attempts += 1;
+        els.retryBtn.disabled = true;
+        els.retryIcon.classList.add("icon-spin");
+        renderStatus();
+
+        var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var abortTimer = controller
+          ? setTimeout(function () {
+              controller.abort();
+            }, 4000)
+          : null;
+
+        fetch("/api/v1/_health/", {
+          method: "GET",
+          cache: "no-store",
+          credentials: "same-origin",
+          signal: controller ? controller.signal : undefined
+        })
+          .then(function (res) {
+            var contentType = (res.headers.get("content-type") || "").toLowerCase();
+            if (res.ok && contentType.indexOf("application/json") !== -1) {
+              setOnlineState();
+              return;
+            }
+            throw new Error("Still upgrading");
+          })
+          .catch(function () {
+            if (isOnline) return;
+            isChecking = false;
+            els.retryBtn.disabled = false;
+            els.retryIcon.classList.remove("icon-spin");
+            countdown = getIntervalSeconds();
+            renderStatus();
+          })
+          .finally(function () {
+            if (abortTimer) clearTimeout(abortTimer);
+          });
+      }
+
+      els.langToggle.addEventListener("click", function () {
+        lang = lang === "zh" ? "en" : "zh";
+        applyLanguage();
+      });
+
+      els.retryBtn.addEventListener("click", function () {
+        checkHealth();
+      });
+
+      applyLanguage();
+
+      if (!isLocalPreview) {
+        tickTimer = setInterval(function () {
+          if (isOnline || isChecking) return;
+          countdown -= 1;
+          if (countdown <= 0) {
+            checkHealth();
+          } else {
+            renderStatus();
+          }
+        }, 1000);
+      }
+    })();
+  </script>
+</body>
+</html>
